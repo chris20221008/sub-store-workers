@@ -62,7 +62,7 @@ function jsonFailure(status, message) {
  */
 function flushPending(ctx) {
     ctx.waitUntil(
-        Promise.all([$.persistCache(), ...($.pendingPushes || [])]),
+        Promise.all([$.persistCache('fetch'), ...($.pendingPushes || [])]),
     );
     $.pendingPushes = [];
 }
@@ -384,11 +384,11 @@ async function cronSyncArtifacts(env) {
             console.error(`[Cron] Gist 备份失败: ${e.message ?? e}`);
         }
 
-        await $.persistCache();
+        await $.persistCache('cron');
         console.log('[Cron] 同步完成');
     } catch (e) {
         console.error(`[Cron] 同步失败: ${e.message ?? e}`);
         // 尝试回写
-        try { await $.persistCache(); } catch (_) {}
+        try { await $.persistCache('cron-error'); } catch (_) {}
     }
 }
