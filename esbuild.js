@@ -240,6 +240,14 @@ const peggyPrecompilePlugin = {
                     // 构建替代模块
                     const contents = `
 let parser;
+export function setLoonInterfaceOption(proxy, key, value) {
+    value = value.trim();
+    if (key === 'interface') {
+        if (value) proxy.interface = value;
+    } else if (value === 'true' || value === 'false') {
+        proxy[key] = value === 'true';
+    }
+}
 export default function getParser() {
     if (!parser) {
         parser = (function() {
