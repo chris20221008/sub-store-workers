@@ -173,6 +173,12 @@ jobs:
           compatibility_date = "2024-09-23"
           compatibility_flags = ["nodejs_compat"]
 
+          [observability.logs]
+          enabled = true
+          head_sampling_rate = 1
+          invocation_logs = true
+          persist = true
+
           [[kv_namespaces]]
           binding = "SUB_STORE_DATA"
           id = "__KV_ID__"
