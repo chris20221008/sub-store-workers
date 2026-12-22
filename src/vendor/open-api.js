@@ -106,13 +106,19 @@ export class OpenAPI {
     }
 
     // 回写缓存到 KV
-    async persistCache() {
+    async persistCache(source = 'unknown') {
         if (!this._kvBinding) return;
         const promises = [];
         if (this._dirty) {
             const current = JSON.stringify(this.cache, null, 2);
             if (current !== this._cacheSnapshot) {
-                promises.push(this._kvBinding.put(this.name, current));
+                promises.push((async () => {
+                    const bytes = new TextEncoder().encode(current).byteLength;
+                    const at = new Date().toISOString();
+                    console.log(`[KV_WRITE] status=attempt source=${source} key=${this.name} bytes=${bytes} at=${at}`);
+                    await this._kvBinding.put(this.name, current);
+                    console.log(`[KV_WRITE] status=success source=${source} key=${this.name} bytes=${bytes} at=${new Date().toISOString()}`);
+                })());
                 this._cacheSnapshot = current;
             }
             this._dirty = false;
@@ -120,7 +126,13 @@ export class OpenAPI {
         if (this._rootDirty) {
             const current = JSON.stringify(this.root, null, 2);
             if (current !== this._rootSnapshot) {
-                promises.push(this._kvBinding.put('root', current));
+                promises.push((async () => {
+                    const bytes = new TextEncoder().encode(current).byteLength;
+                    const at = new Date().toISOString();
+                    console.log(`[KV_WRITE] status=attempt source=${source} key=root bytes=${bytes} at=${at}`);
+                    await this._kvBinding.put('root', current);
+                    console.log(`[KV_WRITE] status=success source=${source} key=root bytes=${bytes} at=${new Date().toISOString()}`);
+                })());
                 this._rootSnapshot = current;
             }
             this._rootDirty = false;
