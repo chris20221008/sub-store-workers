@@ -145,7 +145,10 @@ export class OpenAPI {
     write(data, key) {
         this.log(`SET ${key}`);
         if (key.indexOf('#') !== -1) {
-            key = key.substr(1);
+            const dirtyKey = key.substr(1);
+            const stack = new Error().stack?.split('\n').slice(2, 7).join(' | ') || 'unavailable';
+            console.log(`[KV_DIRTY] op=write key=${dirtyKey} stack=${stack}`);
+            key = dirtyKey;
             this.root[key] = data;
             this._rootDirty = true;
         } else {
@@ -168,7 +171,10 @@ export class OpenAPI {
     delete(key) {
         this.log(`DELETE ${key}`);
         if (key.indexOf('#') !== -1) {
-            key = key.substr(1);
+            const dirtyKey = key.substr(1);
+            const stack = new Error().stack?.split('\n').slice(2, 7).join(' | ') || 'unavailable';
+            console.log(`[KV_DIRTY] op=delete key=${dirtyKey} stack=${stack}`);
+            key = dirtyKey;
             delete this.root[key];
             this._rootDirty = true;
         } else {
